@@ -65,6 +65,10 @@ install-aliases:
 install-session-index:
     bash install/install_session_index.sh
 
+# Move dev runtimes onto mise and report the managers it supersedes
+install-mise:
+    bash install/install_mise.sh
+
 # Run every install-* script in one pass
 install-all:
     bash install/install_all.sh

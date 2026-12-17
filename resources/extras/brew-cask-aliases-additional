@@ -33,6 +33,36 @@ cresumef() {
     claude -r "${1%.jsonl}" --dangerously-skip-permissions
 }
 
+# Update every mise-managed runtime, then show what is live.
+#
+# Named after Omarchy's `mup`, but deliberately narrower: theirs aliases
+# omarchy-update, which updates the whole distro. This machine's runtimes are
+# the only thing mise owns -- brew, MacPorts and rustup own the rest -- so this
+# updates what mise manages and then names the managers it did not touch,
+# rather than implying one command covered the machine.
+mup() {
+    if ! command -v mise > /dev/null 2>&1; then
+        echo "mise is not installed. Run: just install-mise" >&2
+        return 1
+    fi
+
+    # `mise upgrade` moves tools to the newest version allowed by the pins in
+    # config.toml; `mise install` would only materialise what is already
+    # pinned. Bail on failure so the summary below cannot imply success.
+    mise upgrade || return 1
+
+    echo ""
+    echo "mise now provides:"
+    mise ls --current 2>/dev/null || mise ls
+
+    echo ""
+    echo "Not updated by mup -- these own their own packages:"
+    command -v brew   > /dev/null 2>&1 && echo "  brew update && brew upgrade"
+    command -v port   > /dev/null 2>&1 && echo "  sudo port selfupdate && sudo port upgrade outdated"
+    command -v rustup > /dev/null 2>&1 && echo "  rustup update"
+    return 0
+}
+
 # Regenerate cask aliases and re-source them in the current shell.
 regen-aliases() {
     bash ~/scripts/generate/generate_cask-aliases.sh && \
